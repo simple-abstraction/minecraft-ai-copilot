@@ -1,0 +1,82 @@
+# Private/local/runtime data
+# --------------------------------------------------
+# These folders contain individual player data, generated files, and backups. They must remain local.
+/private/
+/local/
+/backups/
+/worlds/
+/saves/
+/logs/
+/data/
+/runtime/
+
+# Local configuration and credentials
+# --------------------------------------------------
+# setup.example.json is shared.
+# setup.local.json contains computer-specific paths
+# and is created individually by each user.
+.env
+.env.*
+!.env.example
+
+# Do not publish the live Mindcraft configuration,
+# account credentials, saved private skills or state.
+**/bot-state*.json
+**/saved-actions.json
+**/store.json
+**/mindcraft.json
+**/pack-trust.json
+**/*credentials*
+**/*secrets*
+**/oauth*.json
+
+# Third-party dependencies
+# --------------------------------------------------
+*.jar
+versions/*/jars/*
+
+# Preserve the empty dependency folder in Git.
+!versions/*/jars/.gitkeep
+
+
+# AI model files
+# --------------------------------------------------
+# Locally downloaded model weights can be very large.
+# Keep them outside the shared repository.
+*.gguf
+*.safetensors
+
+# Private world/observation memory and generated databases
+*.db
+*.sqlite*
+**/world-memory.local.json
+**/place-records.local.json
+**/observations.local.jsonl
+**/world-state.local.json
+
+# Generated Copilot output
+# --------------------------------------------------
+# Includes private world CSV files and unapproved
+# blueprint drafts. Only reviewed designs should
+# be shared through the root blueprints/ folder.
+/output/*
+!/output/.gitignore
+
+# Raw Minecraft Structure Block captures.
+# Convert and review before sharing blueprint JSON.
+*.nbt
+# Curated, deliberately reviewed structure assets can be committed here:
+!/blueprints/**/*.nbt
+
+# Development and temporary files
+# --------------------------------------------------
+*.log
+*.zip
+*.7z
+__pycache__/
+.vscode/
+
+
+# Local installer settings and third-party downloads
+/setup.local.json
+**/copilot-install.json

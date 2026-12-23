@@ -1,0 +1,47 @@
+{
+  "minecraft_version": "26.3",
+  "loader": "fabric",
+  "min_loader_version": "0.19.5",
+  "java_major": 25,
+  "status": "documented_reference_not_gameplay_verified",
+  "documentation": "https://docs.mindcraft-ce.com/unleashed/install/",
+  "jars": [
+    {
+      "role": "unleashed",
+      "required": true,
+      "filename_pattern": "mindcraft-unleashed-fabric-[0-9]+[.][0-9]+[.][0-9]+[+]mc26[.]3[.]jar",
+      "reference_version": "0.5.24",
+      "source": "https://github.com/mindcraft-ce/mindcraft-unleashed/releases"
+    },
+    {
+      "role": "fabric-api",
+      "required": true,
+      "filename_pattern": "fabric-api-0[.]163[.]0[+]26[.]3[.]jar",
+      "reference_version": "0.163.0+26.3",
+      "source": "https://modrinth.com/mod/fabric-api"
+    },
+    {
+      "role": "fabric-language-kotlin",
+      "required": true,
+      "filename_pattern": "fabric-language-kotlin-[0-9]+[.][0-9]+[.][0-9]+[+]kotlin[.][0-9.]+[.]jar",
+      "minimum_version": "1.14.2",
+      "source": "https://modrinth.com/mod/fabric-language-kotlin"
+    },
+    {
+      "role": "baritone",
+      "required": true,
+      "filename_pattern": "baritone-api-fabric-1[.]20[.]0[.]jar",
+      "reference_version": "1.20.0",
+      "source": "https://github.com/cabaletta/baritone/releases"
+    },
+    {
+      "role": "scripting",
+      "required": false,
+      "filename_pattern": "mindcraft-unleashed-scripting-[0-9]+[.][0-9]+[.][0-9]+[+]graal[0-9.]+[.]jar",
+      "reference_version": "0.5.24",
+      "reference_filename": "mindcraft-unleashed-scripting-0.5.24+graal25.0.4.jar",
+      "notes": "Optional for knowledge-only gameplay. Required for executable JavaScript skills and the captured blueprint reader. Match the installed Unleashed release.",
+      "source": "https://github.com/mindcraft-ce/mindcraft-unleashed/releases"
+    }
+  ]
+}

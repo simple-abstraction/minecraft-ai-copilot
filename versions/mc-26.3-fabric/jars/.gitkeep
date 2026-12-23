@@ -1,0 +1,6 @@
+# This file preserves the empty JAR dependency folder in Git.
+# Download the required dependency files into this folder.
+
+# Dependency requirements and download sources are documented in the parent folder's profile.json and README.md.
+
+# Downloaded JAR files remain local and are excluded from Git. Use jars.lock.json to share exact versions.

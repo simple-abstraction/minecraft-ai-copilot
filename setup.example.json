@@ -1,0 +1,22 @@
+{
+  "_comments": {
+    "purpose": "Copy this file to setup.local.json before editing. The local copy is ignored by Git.",
+    "profile": "Select an existing profile folder under versions/.",
+    "game_dir": "Enter the active Minecraft instance directory selected in the launcher (e.g. fabric). Example: C:/Users/YourName/AppData/Roaming/.minecraft. A custom Fabric instance may use a different directory, which should be specified.",
+    "jar_dir": "Leave blank to use versions/mc-26.3-fabric/jars/. Alternatively, enter an absolute path to a folder containing your downloaded JAR files.",
+    "minecraft_version": "Match the Minecraft version used by your selected Fabric launcher installation.",
+    "fabric_loader_version": "Check the Fabric Loader version in the Minecraft Launcher installation details.",
+    "java_major": "Declare the Java runtime version used by the selected Minecraft installation.",
+    "enable_workspace": "Set true only after Unleashed has launched once and created its configuration. Grants scoped access to output/.",
+    "path_format": "Use forward slashes in Windows paths to avoid JSON escaping problems.",
+    "installation": "Close Minecraft. Run python tools/install.py check before python tools/install.py install."
+  },
+
+  "profile": "mc-26.3-fabric",
+  "game_dir": "C:/path/to/your/active/Minecraft-instance",
+  "jar_dir": "",
+  "minecraft_version": "26.3",
+  "fabric_loader_version": "0.19.5",
+  "java_major": 25,
+  "enable_workspace": false
+}

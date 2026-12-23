@@ -1,0 +1,6 @@
+# This folder contains private, locally generated Copilot data, including world memory and blueprint drafts.
+# Back up the contents separately if you want to preserve or transfer your individual agent's memory.
+# Never treat GitHub as a backup for this folder.
+
+*
+!.gitignore
