@@ -16,7 +16,7 @@
     {
       "role": "fabric-api",
       "required": true,
-      "filename_pattern": "fabric-api-0[.]163[.]0[+]26[.]3[.]jar",
+      "filename_pattern": "fabric-api-[0-9]+[.][0-9]+[.][0-9]+[+]26[.]3[.]jar",
       "reference_version": "0.163.0+26.3",
       "source": "https://modrinth.com/mod/fabric-api"
     },

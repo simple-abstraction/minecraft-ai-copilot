@@ -10,6 +10,53 @@
 
 Only the repo files are canonical. Installed Markdown/scripts are generated copies; edit the repo and redeploy. The installer checks filename patterns, Fabric metadata, declared versions, duplicate selected mod IDs and hashes, not Fabric's full dependency resolver. If an existing instance is incompatible, use a separate launcher profile rather than changing its mods blindly.
 
+### Initial installation
+
+1. Create a dedicated Fabric installation in Minecraft Launcher with its own game directory.
+2. Download the compatible JAR files and move into `versions/mc-26.3-fabric/jars/`.
+3. Close Minecraft.
+4. Open the repository root in VS Code and open a PowerShell terminal.
+
+5. Confirm Python is installed:
+   ```powershell
+   py --version
+   ```
+
+6. Create a private setup configuration:
+   ```powershell
+   Copy-Item setup.example.json setup.local.json
+   ```
+
+7. Edit `setup.local.json` with the actual game directory
+   and dependency versions. Use forward slashes in paths.
+   Leave `jar_dir` blank to use the selected version's
+   JAR directory.
+
+8. Preview and validate the installation:
+   ```powershell
+   py tools/install.py check
+   ```
+
+9. If validation succeeds, execute the installation:
+   ```powershell
+   py tools/install.py install
+   ```
+
+### First-launch mindcraft configuration
+
+Mindcraft Unleashed defaults to automatically connecting to a Minecraft server. For local single-player gameplay, close Minecraft and update the generated `<gameDir>/config/mindcraft.json` file.
+
+Within the existing `server` section, set:
+```json
+"autoConnect": false,
+"autoReconnect": false,
+"agentWithoutAutoConnect": true
+```
+
+Within the `api` section, set `"enabled": true` to enable the local dashboard. Note the 'bindAddress' and 'port' values in the 'api' section in order to open the local dashboard (default: http://127.0.0.1:8081).
+
+Save and relaunch Minecraft. These settings prevent automatic server connection errors while allowing the agent to operate in manually selected worlds.
+
 ## Private world data
 
 The Unleashed **workspace** is an optional local file tool: it gives the agent scoped access to a dedicated directory. It is not a cloud drive and the remote model does not directly browse your PC. When an agent requests a file, the client reads it and may send the relevant contents in a model request. Enable it only for data you are comfortable passing to your configured model provider.
@@ -44,3 +91,68 @@ The Git repository contains the shared application definition, not a backup of i
 ## Blueprint capture
 
 `capture_blueprint.py` converts an existing Structure Block NBT file into a private draft without API requests. The manual workflow and approval process are described in [blueprints](../blueprints/README.md). The generated reader uses only reviewed data. It deliberately does not invoke Python from inside Minecraft or contact a local HTTP service.
+
+
+
+### Configure Andy API
+
+Reference the [official Mindcraft Unleashed installation guide](https://docs.mindcraft-ce.com/unleashed/install/).
+
+Andy provides hosted AI inference with a free allowance.
+
+1. Sign into https://andy.mindcraft-ce.com.
+2. Navigate to API Keys and create a key named
+   `mindcraft-copilot`, or reuse an existing key.
+3. Copy and securely store the API key.
+4. On Windows:
+   - Open the Start menu.
+   - Search for "Edit environment variables for your account".
+   - Open the matching result.
+   - Under "User variables", click New.
+   - Variable name: `ANDY_API_KEY`
+   - Variable value: the actual API key.
+   - Click OK to save.
+5. Close Minecraft and open `<gameDir>/config/mindcraft.json`.
+   Update the following fields within the existing `llm` section:
+
+   ```json
+   "provider": "andy",
+   "baseUrl": "https://andy.mindcraft-ce.com/api/v1",
+   "apiKey": "env:ANDY_API_KEY",
+   "model": "auto/mindcraft"
+   ```
+
+6. Fully restart Minecraft Launcher, launch Minecraft,
+   and test the connection through the local dashboard.
+
+Never commit API keys to GitHub.
+
+
+## Future installer improvements
+
+Extend the installer to configure Mindcraft Unleashed automatically after its first launch generates `config/mindcraft.json`.
+
+Support configurable settings for:
+
+- Local single-player operation and server connections.
+- Local dashboard access.
+- Model provider, base URL and model selection.
+- API key environment variable references.
+
+Preserve existing user settings unless explicitly authorized to replace them. Back up configuration files before modification.
+
+The installer must never collect, expose or store actual API secrets. Authentication remains managed by the user.
+
+
+### Launch and verify
+
+1. Fully restart Minecraft Launcher.
+2. Launch the configured Fabric installation.
+3. Open the local Mindcraft dashboard using the configured
+   bind address and port (default: http://127.0.0.1:8081).
+4. Test the Brain, Task and RP model connections.
+5. Verify knowledge retrieval by opening:
+
+   http://127.0.0.1:8081/api/knowledge?q=world%20orientation&mod=minecraft
+
+6. Enter a local test world.

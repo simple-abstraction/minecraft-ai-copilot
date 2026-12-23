@@ -2,8 +2,8 @@
   "_comments": {
     "purpose": "Copy this file to setup.local.json before editing. The local copy is ignored by Git.",
     "profile": "Select an existing profile folder under versions/.",
-    "game_dir": "Enter the active Minecraft instance directory selected in the launcher (e.g. fabric). Example: C:/Users/YourName/AppData/Roaming/.minecraft. A custom Fabric instance may use a different directory, which should be specified.",
-    "jar_dir": "Leave blank to use versions/mc-26.3-fabric/jars/. Alternatively, enter an absolute path to a folder containing your downloaded JAR files.",
+    "game_dir": "Enter the active Minecraft instance directory selected in the launcher (e.g. fabric). Example: C:/Users/YourName/AppData/Roaming/.minecraft. A custom Fabric instance may use a different directory, which should be specified. e.g. C:/Users/user/minecraft_fabric_loader/mindcraft_copilot",
+    "jar_dir": "Leave blank to use versions/mc-26.3-fabric/jars/ in repo (where you can pre-add required jar files to load). Alternatively, enter an absolute path to a folder containing your downloaded JAR files. Actual: e.g. C:/Users/user/minecraft_fabric_loader/mindcraft_copilot/mods",
     "minecraft_version": "Match the Minecraft version used by your selected Fabric launcher installation.",
     "fabric_loader_version": "Check the Fabric Loader version in the Minecraft Launcher installation details.",
     "java_major": "Declare the Java runtime version used by the selected Minecraft installation.",
