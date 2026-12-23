@@ -1,77 +1,75 @@
 # Minecraft AI Copilot
 
-A local-first Minecraft companion built on Mindcraft Unleashed. Play normally, hand off bounded tasks, and gradually develop a world-aware assistant that can gather resources, maintain settlements, build shared designs and remember important locations.
+A local-first companion project for Mindcraft Unleashed. The human pilot directs exploration, architecture and important decisions; the agentic copilot performs bounded gameplay and remembers meaningful world context.
 
-The project adds human-authored guidance and reusable assets to Unleashed; it does not train a new model or replace the Minecraft client. The agent runs inside your local game. Andy is the default hosted inference gateway, not the controller. Other compatible models can be configured later.
+## Repository layout
 
-**v0.4 — knowledge and installation foundation.** The installer and blueprint converter are implemented and checked against synthetic files. Blueprint tool registration, gameplay, CSV recall and controller behavior still require live verification.
+- `pack/minecraft/`: **single source of truth for AI guidance**. Install these Markdown files only. Control, vocabulary, strategies and procedures live here.
+- `blueprints/`: reviewed, shareable original blueprints, not automatically installed.
+- `tools/capture_blueprint.py`: converts a game-exported Java structure into a private, reviewable blueprint draft; no model/API requests.
+- `output/`: private runtime workspace and draft outputs; ignored by Git. The real files are created locally as needed.
+- `ROADMAP.md`: implementation milestones.
 
-## Project layout
+There is no inert configuration folder, separate human strategy documentation, or empty skills directory.
 
-| Folder | Purpose |
-| --- | --- |
-| [pack/minecraft/](pack/minecraft/) | Agent-facing knowledge: control, spatial vocabulary, procedures, world orientation and strategy. |
-| [blueprints/](blueprints/) | Approved, shareable designs; the installer deploys the relevant runtime representation. |
-| [skills/](skills/) | Actual executable Unleashed extensions, not prose instructions. |
-| [versions/](versions/) | Minecraft/Fabric compatibility profiles and exact dependency locks when recorded. |
-| [tools/](tools/) | Local installer, capture converter and technical setup notes. |
-| output/ | Private world data and unreviewed capture drafts; never committed. |
+## 1. Install knowledge
+Use a compatible [Mindcraft Unleashed](https://docs.mindcraft-ce.com/unleashed/install/) installation with a working model endpoint. Close Minecraft for the first copy. In the launcher, locate the active game directory containing `config/mindcraft.json`. Copy all `pack/minecraft/copilot-*.md` into its `mindcraft/mods/minecraft/` folder (not the game-root mod JAR folder). Remove only superseded Copilot files; preserve other packs and back up edited guidance.
 
-## Setup
+Restart Minecraft. Check [knowledge retrieval](http://127.0.0.1:8081/api/knowledge?q=copilot%20control%20world%20orientation&mod=minecraft) while the dashboard runs. Ask the Brain to consult the orientation and control documents, classify the world without moving, and report candidate places. The local search verifies loading, not obedience. If Andy returns 429, wait for quota; if 400/404, inspect the upstream error.
 
-### 1. Install the prerequisites
+Unleashed indexes and selectively includes Markdown in model context. Both Brain and Task can search it. Local retrieval is not model training or an additional inference service. A broad prompt with many retrieved files can increase input tokens; a concise procedure can reduce replanning. The default documented character budgets are 6000 each for inline pack content and retrieval context. Do not assume every rule is included in every call. See [knowledge research](https://docs.mindcraft-ce.com/unleashed/research/) and [pack format](https://docs.mindcraft-ce.com/unleashed/scripting/).
 
-- Minecraft Java Edition and a dedicated Fabric launcher installation pointing to its own game directory.
-- Python 3.10+ for the installer and manual blueprint converter (standard library only).
-- A compatible model endpoint. Andy's free account is the initial choice; provider allowances apply.
+Mindcraft's Brain is planner, Task is executor, and RP is conversational layer. Andy is the optional hosted inference gateway (and name of specialized models); the application can choose other compatible models via its dashboard. No AWS, paid API or new model is required here.
 
-The first profile is [Minecraft 26.3 / Fabric](versions/mc-26.3-fabric/README.md). The upstream reference requires Java 25, Fabric Loader 0.19.5 or newer, an Unleashed build for the 26.3 compatibility group, Fabric API 0.163.0+26.3, Fabric Language Kotlin 1.14.2 or newer and Baritone API 1.20.0. An optional matched Unleashed scripting JAR enables executable skills.
+## 2. Controls: known limitation
+See `copilot-00-control.md` for the authoritative OFF/OBSERVE/ACT contract. These are **desired commands**, not built-in globally enforced mode switches. Dashboard pause/stop target particular actions; disabling Brain can activate the single-loop legacy agent. Markdown cannot intercept commands before inference or prevent background actions. For a guaranteed halt of local inference initiation, quit Minecraft completely; this is not a seamless in-game handoff. Do not rely on an OFF response from the LLM. A verified local controller/mod change must gate all outbound inference and game inputs, discard late responses and permit local reactivation. Until then remain supervised. See [dashboard API](https://docs.mindcraft-ce.com/unleashed/dashboard/).
 
-Use the [official Unleashed installation page](https://docs.mindcraft-ce.com/unleashed/install/) and the sources in the profile. Do not mix JARs from different Minecraft compatibility groups. The profile is a documented starting point, not a measured working lock for a particular installation.
+## 3. Optional world CSV workspace (usable through native tools)
+Native persistent memory remains available without extra file permissions. Inspect `http://127.0.0.1:8081/api/memory` and keep its state paired with each world. For the CSV extension, deliberately enable the scoped **workspace** ability only if you accept model-mediated file reads/writes. Do not enable network access or script execution simply to store CSV.
 
-### 2. Configure the installer
-
-Clone or extract this repository, then open a PowerShell terminal at its root. Copy the shared example to a private local settings file:
-
-```powershell
-Copy-Item setup.example.json setup.local.json
+While Minecraft is closed, merge these fields into the existing `unsafe.workspace` object in the real `config/mindcraft.json` (do not replace the entire config):
+```json
+{
+  "enabled": true,
+  "dir": "C:/path/to/minecraft-ai-copilot/output",
+  "maxFileKb": 512,
+  "maxTotalMb": 100,
+  "allowRun": false
+}
 ```
+Replace the path with your actual dedicated output directory; never give the agent the repo root, game saves, or secret directories. Keep other unsafe abilities off. Start Minecraft. In ACT, ask: “Consult the Copilot world CSV procedure. Open the current world workspace, verify its world identity, read places.csv if present or initialize its header. Report the existing places without moving.” Ask it to record a confirmed home; verify the actual file and native memory.
 
-Edit `setup.local.json`: enter the actual **game directory** from the Fabric installation in the Minecraft Launcher (the directory that contains mods and config), the chosen profile and actual launcher versions. Use forward slashes in Windows JSON paths. Put the JARs into the selected profile's `jars/` folder, or set `jar_dir` to an existing directory containing those files. Neither downloaded JARs nor private settings are committed.
-
-### 3. Check and install
-
-Close Minecraft completely, then run:
-
-```powershell
-python tools/install.py check
-python tools/install.py install
+Unleashed creates `global/` and per-world/server folders under `servers/`; use the actual generated world name/key and give worlds unique names, since names alone are not reliable identities. A world-specific `places.csv` is created by the workflow rather than a prepopulated sample. Example:
+```text
+output/
+  servers/<actual-world-key>/places.csv
+  global/blueprints/drafts/
+  global/blueprints/approved/
 ```
+The exact schema/read/write rules are in the knowledge pack, not duplicated here. The workspace supports file reads/writes but they are model-directed, not continuously automatic. No passive collector or join hook exists in this project yet. Avoid concurrent writers; verify the result, and keep private backups of output, the corresponding world save and native state while Minecraft is closed. See [workspace documentation](https://docs.mindcraft-ce.com/unleashed/unsafe/).
 
-Check previews the deployment without changing files. Install validates selected JARs, places them in the active instance's mods folder, deploys the knowledge and blueprint references, and installs applicable scripts. After the first successful launch, rerun the installer whenever shared knowledge or designs change. Existing unrelated mods and model settings are preserved. If migrating older locally edited Copilot pack files, review the differences and use `--replace-pack` only when you intend to replace them; copies are backed up privately.
+## 4. Capture a blueprint without hand-writing JSON
+In a local creative world where you have operator permission, build an original structure. Use a Java Structure Block in Save mode (e.g. `/give @s minecraft:structure_block`), select the exact bounding box, exclude entities, and manually save to disk. The capture is a game-generated .nbt file under the world's `generated/<namespace>/structure` directory (older versions may use `structures`). Confirm the minimum corner, door/anchor offset in x,y,z from that corner, and source outward facing. Structure Block captures are limited to a selected volume; use several captures for larger buildings.
 
-### 4. Launch and connect
+Run from the repo root with Python 3 (no third-party dependency):
+```powershell
+python tools/capture_blueprint.py "C:/path/to/house.nbt" --id starter-house --anchor 2 1 0 --facing north
+```
+The offsets above are examples: use the actual anchor in your capture. The script writes a JSON draft to `output/global/blueprints/drafts/` including exact palette block states and block offsets, air/void and omitted-cell summary. It excludes entities and block-entity payloads (e.g. chest contents/sign text), rejects unsupported alternate palettes, and does not modify the world, infer structural intent or use a model. Review the design and copy approved original JSON into `blueprints/`. If you want the agent to see a reviewed design through workspace, copy it to `output/global/blueprints/approved/` as well. No automated survival placement executor is included. Large files may exceed workspace caps; use smaller sections or a deterministic future executor rather than sending whole captures to a model.
 
-Launch the selected Fabric instance. On first launch, Unleashed creates its real configuration. Follow [the model setup guide](https://docs.mindcraft-ce.com/unleashed/install/#point-it-at-a-model), enable the local dashboard and manual world joining if needed, and sign in to Andy in the dashboard. The usual local address is `http://127.0.0.1:8081/`; use your configured port if different. Do not put your account credentials or live mod configuration into Git.
+[Structure file format](https://minecraft.wiki/w/Structure_file) · [Structure Block](https://minecraft.wiki/w/Structure_Block)
 
-Verify pack retrieval with [Unleashed's knowledge endpoint](http://127.0.0.1:8081/api/knowledge?q=copilot%20world%20orientation&mod=minecraft) and, with the scripting add-on, check [registered scripts](http://127.0.0.1:8081/api/scripts). Authentication may be required on a configured dashboard. See [technical setup notes](tools/README.md) for private workspace setup and dependency locking.
+## 5. Iterate
+Edit a relevant knowledge document, deploy it, verify retrieval and play. Commit reviewed shared files. Do not commit game saves, live configuration, secrets, private strategies, raw CSV output or draft captures. Future executable skills are reusable programmed operations (e.g. build wall segment, gather/deposit loop), unlike Markdown procedures. Add their actual implementation only when useful. Choose a license for original shared material before allowing reuse; this is an independent project, not an official Mindcraft release.
 
-### 5. Play and improve
+### Sharing project assets
 
-Use a backed-up local test world. Start with one small objective, e.g. ask the agent to read the orientation procedure and identify nearby places without moving, then authorize a small resource task. Confirm each result in the game. Treat the control words OFF, OBSERVE and ACT as the intended control contract, not implemented hard switches: quit Minecraft if you need a definite stop to outbound requests or game automation.
+There are three independent types of sharing.
 
-See [blueprints](blueprints/README.md) for design creation and sharing. Record an exact dependency lock once the selected JAR set actually launches. Keep private backups of the game save, native agent memory and output together.
+**Application and dependencies:** Share the repository and its version profiles. Use jars.lock.json to reproduce a verified dependency selection.
 
-## Not yet established
+**Blueprints and skills:** Share reviewed original designs and executable skills through their respective repository folders. Rerun the installer after adding or changing an approved asset.
 
-- A hard OFF/OBSERVE/ACT controller and seamless manual-to-agent handoffs.
-- Automatic, world-scoped CSV observation, recall and death checkpoints.
-- In-game native structure capture with complete state export, and a deterministic survival blueprint builder.
-- Reusable gameplay skills beyond the initial captured-blueprint reader integration.
-- Local model deployment, model comparisons, budgets beyond provider/native limits, modpack or multiplayer compatibility.
+**Minecraft worlds:** Exchange world saves separately from the Git repository. Verify the Minecraft version and required mods before opening a shared world.
 
-See [ROADMAP.md](ROADMAP.md) for the working sequence.
-
-## Sharing and contributing
-
-Share reviewed original knowledge, skills, blueprints and dependency manifests. Keep personal mod configurations, tokens, saves, output and private strategies out of the repo. Review generated captures before promotion and check third-party redistribution terms rather than bundling JARs. Select a license for the project's original work before inviting reuse; this is an independent project, not an official Mindcraft release.
+Private world memory and Copilot output are not included when someone clones this repository. Transfer those files separately only when intentionally transferring an existing world and its associated agent memory.
