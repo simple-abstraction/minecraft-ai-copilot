@@ -1,6 +1,6 @@
-# Minecraft AI Copilot
+# AI Copilot for Minecraft
 
-Minecraft AI Copilot is a local-first project for turning a Minecraft player into an AI-assisted collaborator. It builds on [Mindcraft Unleashed](https://docs.mindcraft-ce.com/unleashed/), a client-side mod that connects an LLM to Minecraft's game state and actions.
+The Minecraft AI Copilot is a local-first project that enables a player to delegate control to an observable AI-assisted collaborator. It builds on [Mindcraft Unleashed](https://docs.mindcraft-ce.com/unleashed/), a client-side mod that connects an LLM to Minecraft's game state and actions.
 
 The goal is to make routine gameplay more manageable while keeping the player in control, developing an agent that can follow reusable procedures, remember locations across sessions, and work toward increasingly complex objectives.
 
@@ -27,4 +27,4 @@ Follow the [installation guide](installation/README.md) to prepare a dedicated M
 
 This is an experimental project. The installer and knowledge-guided world orientation have been exercised in a local world. Fully enforced control states, automated CSV collection, blueprint construction and unattended autonomy remain development goals.
 
-Built independently on Mindcraft Unleashed; not affiliated with Mojang or the Mindcraft project.
+Built independently on Mindcraft Unleashed; not directly affiliated with Mojang or the Mindcraft project.
