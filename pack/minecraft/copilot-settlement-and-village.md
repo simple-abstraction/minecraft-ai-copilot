@@ -1,6 +1,6 @@
 # Copilot settlement and village development
 
-Follow the Copilot control policy.
+Follow the Copilot control policy (COPILOT OFF/OBSERVE/ACT).
 Use when developing an island, village or permanent base. First identify current progression: spawn/preliminary outpost, established home, resource infrastructure, developed settlement, or advanced projects. Verify existing buildings, facilities and permissions rather than creating duplicates.
 
 If a home is absent, scout only within the approved area unless the human takes over. Prefer an accessible, defensible dry site near a village and useful resources, with expansion space; a hill overlooking the village can be suitable if routes remain practical. Construct a separate home unless an existing building is explicitly authorized. Establish a bed, lighting, owned storage, crafting and smelting; remember and verify the home anchor.

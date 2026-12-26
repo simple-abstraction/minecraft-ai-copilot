@@ -1,28 +1,37 @@
 # Executable skills
 
-A skill is code that performs a defined operation. It's different from the Markdown mining procedure already in the knowledge pack: a procedure tells the agent what to prioritize, while a skill can actually run a bounded series of game operations.
+Skills are reusable, programmatic capabilities that extend Mindcraft Unleashed. Unlike knowledge procedures, which guide the agent's decisions executable skills perform defined operations and can reduce unnecessary LLM inference.
 
-The optional Unleashed scripting add-on exposes sandboxed JavaScript tools. The installer places reviewed `copilot-*.js` skills in the native pack directory. Unleashed registers them at load time; the Brain/Task discovers them by tool description (for example with `findTools`) and invokes them rather than reading this README. No arbitrary shell or Python execution is granted.
+## Integration
 
-[`blueprint-reader.js`](../blueprints/blueprint-reader.js) is a template, not a standalone pack script. The installer combines it with approved captured-blueprint data to create a read-only tool in the installed pack. It returns metadata or small slices on request. It doesn't place blocks. Scripting must be installed and the registration must be verified in-game.
+The optional Unleashed scripting add-on supports sandboxed JavaScript. The installer deploys supported skills to the native Mindcraft pack directory, where they can be registered as callable tools and discovered by the agent.
 
-Future skills might complete a bounded mining-and-deposit cycle, place a wall segment, scan a selected creative structure, or record a landmark without needing a model to reason about every step. Add implementations only after the tool contract, stop conditions and actual results can be verified. Keep general strategy in the knowledge pack and avoid independently duplicating it here.
+Skills execute locally. Selecting a skill or interpreting its results may still require model inference. Skills do not grant arbitrary shell, Python or filesystem access.
 
-[Unleashed script and skill API](https://docs.mindcraft-ce.com/unleashed/scripting/)
+## Current implementation
 
+- `blueprint-reader.js` — A template that the installer combines with approved captured blueprint data. It exposes a read-only tool for retrieving blueprint metadata and sections of a design. It does not construct buildings.
 
-## Relationship to knowledge procedures
+Registration and execution must be verified in-game.
 
-Knowledge procedures establish behavioral strategy.
-Executable skills implement reusable operations.
+## Future capabilities
 
-The agent can use mining, farming, resource banking and other written procedures without any custom executable skills.
+- Blueprint construction and structure capture.
+- Mining and resource deposit cycles.
+- Agricultural and livestock maintenance.
+- Landmark recording and spatial memory management.
+- Human handoff and runtime control, where supported.
 
-First test Mindcraft's existing tools and determine which gameplay problems require additional automation.
+## Development principles
 
-Future custom skills should preferentially orchestrate existing native Mindcraft tools rather than duplicate their functionality.
+- Leverage existing Mindcraft tools before introducing custom implementations.
+- Define inputs, expected outcomes, resource limits, stopping conditions and failure behavior.
+- Verify execution and measurable results before sharing.
+- Keep general gameplay strategy in the knowledge pack.
+- Keep experimental and unreviewed skills local.
 
-A reviewed skill should define its inputs, expected result, resource limits, safety conditions, stopping conditions and failure behavior.
+Custom skills should address demonstrated gameplay needs rather than duplicate existing functionality.
 
-Save experimental agent-generated skills locally.
-Only reviewed and deliberately approved implementations should be added to the shared skills library.
+## Reference
+
+[Unleashed scripting and skill API](https://docs.mindcraft-ce.com/unleashed/scripting/)
