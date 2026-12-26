@@ -1,0 +1,38 @@
+{
+  "profile": "mc-26.3-fabric",
+  "minecraft_version": "26.3",
+  "fabric_loader_version": "0.19.5",
+  "java_major": 25,
+  "jars": {
+    "unleashed": {
+      "filename": "mindcraft-unleashed-fabric-0.5.24+mc26.3.jar",
+      "mod_id": "mindcraft-unleashed",
+      "mod_version": "0.5.24+mc26.3",
+      "sha256": "0553928f26bb23839d3200cb107ac0358a09519c85e57774dff0791f0e9e2d71"
+    },
+    "fabric-api": {
+      "filename": "fabric-api-0.169.4+26.3.jar",
+      "mod_id": "fabric-api",
+      "mod_version": "0.169.4+26.3",
+      "sha256": "543fe0bcae4c7a43d49e711460523e3c4f6253a7c668a9f9b09288e90053d475"
+    },
+    "fabric-language-kotlin": {
+      "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+      "mod_id": "fabric-language-kotlin",
+      "mod_version": "1.14.4+kotlin.2.5.0",
+      "sha256": "d26682a52384a51f63d5e052e62d18629c4465edaa39a6d2d094046a3add277b"
+    },
+    "baritone": {
+      "filename": "baritone-api-fabric-1.20.0.jar",
+      "mod_id": "baritone",
+      "mod_version": "1.20.0",
+      "sha256": "49adfc063cfbfd0b6f08e9d814359807baa2d1768c0d39d6c5968268547cbca6"
+    },
+    "scripting": {
+      "filename": "mindcraft-unleashed-scripting-0.5.24+graal25.0.4.jar",
+      "mod_id": "mindcraft-unleashed-scripting",
+      "mod_version": "0.5.24+graal25.0.4",
+      "sha256": "a846a0012972ce54f37caeb87674465efa4051b16c20de746c8d7768aed35d47"
+    }
+  }
+}

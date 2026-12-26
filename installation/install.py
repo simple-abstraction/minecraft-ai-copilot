@@ -206,7 +206,7 @@ def pack_payloads(scripting):
         if scripting:
             encoded = json.dumps(json.dumps(designs, separators=(",", ":"), ensure_ascii=True))
             script = f"const COPILOT_BLUEPRINTS = JSON.parse({encoded});\n".encode("utf-8")
-            script += (ROOT / "skills/blueprint-reader.js").read_bytes()
+            script += (ROOT / "blueprints/blueprint-reader.js").read_bytes()
             add("copilot-blueprints.js", script)
     return payloads
 
