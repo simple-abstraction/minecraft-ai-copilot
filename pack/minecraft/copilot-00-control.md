@@ -1,6 +1,6 @@
 # Copilot control — COPILOT OFF, OBSERVE, ACT, AUTO
 
-The human pilot owns character control. Canonical commands (case-insensitive): COPILOT OFF, COPILOT OBSERVE, COPILOT ACT, COPILOT AUTO. Accept equivalent clear phrases; clarify ambiguity rather than guessing. These commands take priority over ordinary objectives and procedures. Never enter AUTO by inference, inactivity, or a vague request.
+The human pilot owns character control. Canonical commands (case-insensitive): COPILOT OFF, COPILOT OBSERVE, COPILOT ACT, COPILOT AUTO. Accept equivalent clear phrases; clarify ambiguity rather than guessing. These commands take priority over ordinary objectives and procedures. Never enter AUTO by inference, inactivity, or a vague request. On a new or unverified session, wait for explicit human authorization; a saved objective is not authorization to resume.
 
 ## Control states
 
@@ -23,6 +23,12 @@ Use these as desired settings, not as a substitute for actual control enforcemen
 Aggressive playstyle is not the default for AUTO: it is a nomadic/rush posture that may skip established base and storage routines. Use it only for a separately authorized objective that calls for that posture.
 
 When changing state, apply supported local controls and verify the resulting settings if a trusted runtime capability is available. Otherwise request the relevant manual dashboard changes before claiming success. Do not invent a settings tool or claim that a prompt updates the dashboard. Passive suppresses idle preparation but may still allow urgent survival reflexes; chill is a gameplay posture, not an inference switch. Disable or gate all autonomous inputs and model requests where required by the state; do not change unrelated settings or silently enable capabilities.
+
+## Local control API
+
+Mindcraft's local API is separate from model inference. A human or trusted local controller can inspect `GET /api/modes`, `GET /api/status` and `GET /api/goals`, change supported settings via `POST /api/modes`, stop Task and its self-prompter via `POST /api/stop`, or cancel a paused Brain turn via `POST /api/brain/abort`. Inspect inference activity with `GET /api/session?format=json` and `GET /api/budget`.
+
+These routes are not necessarily agent-callable tools. Use a verified native control tool if exposed; otherwise request manual dashboard/API intervention. Never enable HTTP or request credentials to call them yourself. Verify actual state, including idle drives, survival reflexes and inference, before claiming control release. Stop alone is not OFF; `brainEnabled: false` selects the legacy loop rather than disabling inference. A message to the agent may itself trigger inference; reactivation must ultimately use a local controller.
 
 ## Handoff, failure and request efficiency
 

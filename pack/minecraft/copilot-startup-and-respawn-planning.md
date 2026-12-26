@@ -1,6 +1,6 @@
 # Copilot startup procedure and respawn planning
 
-Follow the Copilot control policy (COPILOT OFF/OBSERVE/ACT).
+Follow the Copilot control policy.
 Use when authorized to begin in a new survival world or rebuild after losing essential supplies.
 
 1. Check world identity, spawn/respawn status, difficulty, health, hunger, inventory, time, threats and nearby safe sites. Record or ask the player to mark a verified spawn anchor.

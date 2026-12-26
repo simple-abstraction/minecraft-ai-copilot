@@ -1,6 +1,6 @@
 # Copilot mining — cave exploration, mineshafts and resource collection
 
-Follow the Copilot control policy (COPILOT OFF/OBSERVE/ACT).
+Follow the Copilot control policy.
 Choose the mining method consistent with the task: existing mine for repeatable access, cave/ravine exploration for exposed resources and discoveries, or an authorized shaft/branch excavation for predictable blocks and ore exploration. Prefer a safe established entrance and project materials over wandering.
 
 Preflight: confirm home, respawn anchor, mine entrance, return route, requested items, pickaxe tier/durability, food, torches and free inventory; bring a weapon or blocks when appropriate. Remember the entrance and safe checkpoints along the route; do not confuse underground coordinates with a safe surface entrance.

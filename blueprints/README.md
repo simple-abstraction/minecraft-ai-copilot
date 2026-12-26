@@ -5,7 +5,7 @@ This folder is the canonical, shareable library of approved structures. Blueprin
 - Markdown designs describe adjustable layouts, material requirements and placement guidance. The installer includes them in the Minecraft knowledge pack. A design may allow a player to specify dimensions, subject to its constraints.
 - Captured JSON designs describe fixed block layouts and orientations. Changing dimensions of a fixed capture requires a new capture or an explicitly implemented transformation; arbitrary resizing is not assumed.
 
-With the scripting add-on and approved captured JSON files, the installer generates a blueprint catalog and a read-only registered blueprint reader from the skills implementation. The agent can discover the reader using Mindcraft's tool discovery mechanisms and request bounded slices of a design. Reading a blueprint is not the same as reliably placing it in the world. Automated construction has not yet been verified.
+With the scripting add-on and approved captured JSON files, the installer generates a blueprint catalog and a read-only registered blueprint reader from the local [blueprint reader template](blueprint-reader.js). The agent can discover the reader using Mindcraft's tool discovery mechanisms and request bounded slices of a design. Reading a blueprint is not the same as reliably placing it in the world. Automated construction has not yet been verified.
 
 ## Capture a custom structure
 

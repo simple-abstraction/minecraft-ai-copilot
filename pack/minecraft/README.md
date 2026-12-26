@@ -9,7 +9,7 @@ This README is a human-facing index. The installer deliberately does not include
 | [Control](copilot-00-control.md) | Human ownership, OFF / OBSERVE / ACT / AUTO modes and handoff safeguards. |
 | [World orientation](copilot-world-orientation.md) | Determine whether a world is new, established or uncertain; inspect before acting. |
 | [Spatial memory](copilot-spatial-memory.md) | Meaningful locations, areas, ownership, interactables and navigation. |
-| [World CSV](copilot-world-csv.md) | Schema and procedures for optional file-backed world memory. |
+| [World memory](copilot-world-csv.md) | Workspace discovery, compact strategic context in memory.md and structured place records in places.csv. |
 | [Startup and respawn](copilot-startup-and-respawn-planning.md) | Early progression, respawn locations and preparation. |
 | [Exploration and handoff](copilot-exploration-and-handoff.md) | Bounded exploration and decisions requiring player assistance. |
 | [Task execution](copilot-task-execution-policy.md) | Scope, progress, failure handling and efficient task completion. |

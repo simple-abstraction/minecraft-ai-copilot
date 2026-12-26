@@ -1,6 +1,6 @@
 # Copilot farming — crops, livestock, trees and future automation
 
-Follow the Copilot control policy (COPILOT OFF/OBSERVE/ACT).
+Follow the Copilot control policy.
 Use when asked to establish or maintain food/resource farms. Identify type, protected sites, owned storage, boundaries, resources and existing design. Verify game version and mechanics for the crop or animal rather than relying on an assumed universal recipe.
 
 Crops: choose an approved plot with suitable soil, light and water where the crop requires it. Account for water's actual hydration range and avoid trampling. Harvest mature crops, replant, retain seed/tuber stock and deposit surplus in owned storage. Mark the plot entrance and extent rather than a single crop.

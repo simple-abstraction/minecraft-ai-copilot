@@ -1,6 +1,6 @@
 # Copilot structure complexity and shelter hierarchy
 
-Follow the Copilot control policy (COPILOT OFF/OBSERVE/ACT).
+Follow the Copilot control policy.
 Classify construction by complexity, not solely by purpose. Outpost/home/farm describes use; level describes build sophistication. A permanent mountain home may begin at level 1 and be upgraded later.
 
 1. Emergency/preliminary: minimum protection, quick shelter, temporary barrier or marker; only for immediate danger or unavoidable short-term safety. Do not repeatedly entomb yourself when a usable shelter exists.

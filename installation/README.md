@@ -131,6 +131,47 @@ With Minecraft running, navigate to the configured bind address and port to open
 
 This is Mindcraft's own local control API and dashboard, not the Andy model endpoint. Do not expose the dashboard to the internet. If you configured an API auth key, use the authenticated dashboard as described in the official documentation.
 
+### Local API — inspect and control without model inference
+
+The [Unleashed dashboard and API reference](https://docs.mindcraft-ce.com/unleashed/dashboard/) documents the REST routes. Use these from your browser or PowerShell while the local Fabric instance is running. They are separate from Andy and inspecting local state does not itself request model inference.
+
+In a PowerShell terminal, set the base URL to the configured loopback address and port. If API authentication is configured, prepare a separate local API key (not the Andy key) in the environment variable `MINDCRAFT_LOCAL_API_KEY` and send it as a Bearer header. Leave the header empty for an unauthenticated local instance. Do not put a key into a URL or commit it.
+
+```powershell
+$base = "http://127.0.0.1:8081"
+$headers = @{}
+if ($env:MINDCRAFT_LOCAL_API_KEY) {
+    $headers.Authorization = "Bearer $env:MINDCRAFT_LOCAL_API_KEY"
+}
+Invoke-RestMethod -Uri "$base/api/status" -Headers $headers
+Invoke-RestMethod -Uri "$base/api/modes" -Headers $headers
+```
+
+| Local route | Use in Copilot |
+| --- | --- |
+| GET /api/status, GET /api/goals | Verify live position, task and goal state. |
+| GET /api/modes, POST /api/modes | Inspect and change Mindcraft's supported behavior settings. |
+| POST /api/stop | Stop current Task work and its self-prompter. |
+| POST /api/brain/abort | Abort a pending paused Brain tool call and turn. |
+| GET /api/memory | Inspect native world memory. |
+| GET /api/knowledge?q=...&mod=minecraft | Verify that deployed knowledge is retrievable. |
+| GET /api/scripts | Inspect loaded scripting tools and errors. |
+| GET /api/session?format=json, GET /api/budget | Compare model activity and usage before/after a task or handoff. |
+| GET /api/world/surface | Inspect nearby terrain for a future local observer. |
+
+For example, to request an immediate stop without sending a natural-language instruction to the model:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "$base/api/stop" -Headers $headers
+Invoke-RestMethod -Uri "$base/api/status" -Headers $headers
+Invoke-RestMethod -Uri "$base/api/goals" -Headers $headers
+Invoke-RestMethod -Uri "$base/api/modes" -Headers $headers
+```
+
+If the Brain is paused with a pending tool call you want to cancel, use the dashboard Abort action or `POST /api/brain/abort`, then verify again. Stop is not a complete OFF implementation. Use the dashboard to adjust proactiveness, playstyle, idle drives and reactive survival controls for now; inspect the effective settings through the API. Do not assume a successful response means all Brain/RP work, survival reflexes or inference has ended. Do not use the reset endpoint for ordinary handoff or treat `brainEnabled: false` as disabling all AI.
+
+Keep the agent's general HTTP access disabled; the player can use the local control API independently of the model. A future local controller can automate verified settings transitions. Consult the official API reference for request bodies and authentication before adding write calls, and verify the behavior with the installed version.
+
 ### Andy model provider
 
 If using your Andy API key, update the matching fields in Mindcraft's `llm` section:
@@ -151,12 +192,22 @@ Save the file, fully restart the launcher if you changed environment variables, 
 1. Launch the configured Fabric instance and open a new or backed-up singleplayer test world.
 2. Open the local dashboard.
 3. Confirm that the model endpoint tests succeed and that the agent is connected to the current world.
-4. Verify knowledge retrieval by opening the dashboard's local knowledge endpoint (if using the default port): [world orientation query](http://127.0.0.1:8081/api/knowledge?q=world%20orientation&mod=minecraft). For a different bind address or port, adjust the URL. Local API authentication may be required if you configured it.
+4. Verify knowledge retrieval using the local API: [world orientation](http://127.0.0.1:8081/api/knowledge?q=world%20orientation&mod=minecraft), [Copilot control](http://127.0.0.1:8081/api/knowledge?q=Copilot%20control%20OFF%20OBSERVE%20ACT%20AUTO&mod=minecraft), and [world memory](http://127.0.0.1:8081/api/knowledge?q=Copilot%20world%20memory%20workspace%20places.csv&mod=minecraft). Adjust the address/port as needed; use authenticated PowerShell requests if you configured a local API key. Check the returned content matches the intended files, not merely that the request succeeds.
 5. In the dashboard's agent message field, request: `COPILOT ACT. Perform world orientation only. Retrieve the Copilot orientation procedure, inspect your surroundings, report what you find and wait. Do not move or modify the world.`
 6. Verify that the agent retrieves the Copilot procedure, reports the current world and nearby landmarks, and takes no movement or building action. Check the dashboard log rather than relying on a verbal claim.
 7. If the results are successful, test one small bounded task at a time. Close the game when finished to stop inference reliably until Copilot's runtime control enforcement is implemented.
 
-The four Copilot control states are described in the [control specification](../pack/minecraft/copilot-00-control.md). They are knowledge-based instructions today, not an implemented hard off switch. In particular, `passive` and `chill` are recommended settings for manual handoff, not proof that all reflexes or requests have stopped. Do not enable unattended autonomy for initial testing.
+### Verify control states and handoff
+
+The [control specification](../pack/minecraft/copilot-00-control.md) is the source of truth for the four desired states. Test in a safe, backed-up singleplayer area. For the initial test, manually start with passive proactiveness and chill playstyle to avoid idle initiatives.
+
+1. Request `COPILOT ACT` plus a small bounded objective; verify the task, movement and effective behavior settings with the dashboard or local status/modes API.
+2. Request `COPILOT OFF` during the task. Check whether movement, goals and inference actually stop. If needed, use the local Stop command above, abort a paused Brain call, select passive/chill and disable autonomous drives, background reflection and conflicting survival reflexes for the handoff test. Do this in a safe area and restore needed survival settings before normal play.
+3. Compare session/budget counters before and after the handoff. Short silence does not prove zero background inference; observe beyond any known idle wake interval while supervised, or close the game to prevent additional requests.
+4. Request `COPILOT OBSERVE`; verify you retain character control. Passive local observation/recording without inference is not implemented yet.
+5. Re-enter ACT with a new explicit objective. Verify interrupted work is not silently resumed.
+
+Prompts are a behavioral experiment, not a hard switch. If a state needs manual intervention or counters increase without authorization, record that state as not enforced. Do not test unattended AUTO until runtime safeguards exist.
 
 ### Record the dependency set
 
@@ -188,13 +239,31 @@ The workspace exposes scoped file operations (including deletion) to the agent. 
 
 Mindcraft divides the workspace into `global/` and `servers/<world-or-server-key>/`. A singleplayer key can be derived from the world's name, so give different test worlds distinct names and confirm the active identity before writing. Draft blueprints belong in `global/blueprints/drafts/`, not an approved runtime library.
 
-### Verify world memory and CSV output
+### World memory files
 
-After launching and entering the intended world, confirm that Mindcraft exposes its workspace capability. Ask the agent to inspect the active server-scoped space, read any existing world file, and report its location without moving. Then ask it to follow the [world CSV procedure](../pack/minecraft/copilot-world-csv.md) and record one explicitly confirmed waypoint, using the existing schema and avoiding duplicates.
+Mindcraft's [workspace tool](https://docs.mindcraft-ce.com/unleashed/unsafe/) provides scoped access to local files when enabled. The agent discovers the tool rather than reading arbitrary repository folders. The [world memory procedure](../pack/minecraft/copilot-world-csv.md) defines how the two files work together:
 
-Inspect the actual CSV in `output/servers/<world-or-server-key>/` and confirm that the row is correct. Ask the agent to read the row back. Restart Minecraft, return to the same world and verify it can retrieve the saved row without inventing coordinates.
+```text
+output/
+  servers/
+    <world-or-server-key>/
+      memory.md
+      places.csv
+```
 
-This is an explicit agent-triggered test, not automatic collection. The knowledge file defines how to read and write the data; it does not create files by itself. Do not infer persistence merely from a model response. Mindcraft's native world memory (waypoints, containers and notes) remains separate; verify it with recall or the local `/api/memory` endpoint and preserve its native state.
+- `memory.md`: a short, refreshed Copilot section describing this world's development stage, confirmed home, boundaries, priorities and checkpoint/open decision. It preserves any other existing content.
+- `places.csv`: one current row per meaningful location, with stable IDs, coordinates, dimension, optional bounds, significance and verification status.
+
+Native Mindcraft memory still provides waypoints, containers and notes. Use native recall or the local `GET /api/memory` for inspection. The strategic summary references place IDs instead of duplicating location records. These two files contain private world state, not shared procedures or approved blueprints.
+
+### Verify persistent world memory
+
+1. Use a uniquely named test world and confirm the save identity to the agent. In ACT, request read-only orientation, explicit discovery of the native workspace tool, and inspection of current scoped memory. Check that no movement or writes occur during this check (Mindcraft itself may initialize its workspace).
+2. Authorize a test waypoint at the current position, with a human-selected label, and a concise world summary. Ask the agent to follow the world memory procedure, save both records, and read them back without moving.
+3. Inspect both files in `output/servers/<world-or-server-key>/`. Confirm the world ID, dimension, actual coordinates and unique place ID. Compare the native record using the local memory API. Repeat the same waypoint instruction and check that it updates/reuses the record rather than appending a duplicate.
+4. Restart Minecraft and reopen the same save. Request read-only recall of the waypoint and strategic context; verify the values match the files without moving or resuming old tasks. Later, repeat in a differently named test world to confirm isolation.
+
+This is agent-triggered memory, not automatic collection. No new data is captured merely by enabling the workspace or entering OBSERVE. Do not infer persistence from a model response; inspect actual files. The summary is not an instruction to resume an old objective. Keep the workspace limited to private `output/` and do not expose the repository, saves, API keys or arbitrary HTTP.
 
 To revoke workspace access, close Minecraft, set `unsafe.workspace.enabled` to `false` in Mindcraft's runtime configuration, and set `enable_workspace` to `false` in your installer settings. Merely changing the installer option to false leaves existing runtime settings unchanged. Restart the game.
 

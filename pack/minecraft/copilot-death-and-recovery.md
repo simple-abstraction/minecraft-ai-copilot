@@ -1,6 +1,6 @@
 # Copilot death and recovery procedure
 
-Follow the Copilot control policy (COPILOT OFF/OBSERVE/ACT).
+Follow the Copilot control policy.
 Use when death interrupts an objective or a recovery is requested. Treat the prior task as interrupted, not abandoned or completed.
 
 Before or at respawn, preserve the last reliable position/dimension, death cause if known, active objective, estimated lost inventory, remembered entrance/route checkpoints and respawn anchor if the runtime makes this information available. Mark uncertainty; never fabricate death coordinates. A guaranteed pre-respawn snapshot needs event-aware implementation and is not provided by this document.
