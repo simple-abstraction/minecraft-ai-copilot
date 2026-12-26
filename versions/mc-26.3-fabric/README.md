@@ -1,30 +1,51 @@
 # Minecraft 26.3 — Fabric
 
-This is a compatibility reference, not proof that exact files have been play-tested together. The upstream [installation guide](https://docs.mindcraft-ce.com/unleashed/install/) currently lists Java 25, Fabric Loader 0.19.5+, Fabric API 0.163.0+26.3, Fabric Language Kotlin 1.14.2+, Baritone **API** 1.20.0, and the Unleashed Fabric build for 26.3 (reference release 0.5.24).
+This is the initial Copilot compatibility profile. Minecraft has successfully launched using the dependency combination below, and knowledge-guided agent interaction has been demonstrated.
 
-Download the four required JARs from the sources in [profile.json](profile.json). The matching Unleashed scripting add-on is a fifth, optional JAR; it is required for executable Copilot skills and captured-blueprint reading. Do not use the Baritone standalone build or mix Unleashed add-on releases.
+## Platform requirements
 
-Put your downloads in `jars/`, or set `jar_dir` in your private setup configuration to the folder where you already have them. This repository does not distribute third-party JARs.
+- Minecraft Java Edition 26.3
+- Java 25
+- Fabric Loader 0.19.5 or newer
 
-After you verify this set in Minecraft, run `python tools/install.py lock` from the repository root to create `jars.lock.json` with exact filenames, mod metadata, SHA-256 hashes and declared launcher versions. Commit that lock if you want to share the exact dependency set. The lock records file identity, not proof of compatibility or agent performance. Leave the template unlocked until the actual set is selected. If the selected JARs use different filenames/versions than the reference, review the profile against their official compatibility information first; do not silently bypass checks.
+Consult the [official Mindcraft Unleashed installation guide](https://docs.mindcraft-ce.com/unleashed/install/) for upstream compatibility requirements.
 
+## Mod dependencies
 
-## Where to store dependencies
+The following JAR files were used in the initial successful Copilot installation:
 
-Download the required JAR files into the local jars/
-subfolder, or specify an existing dependency directory
-using jar_dir in setup.local.json.
+| Dependency | Tested version | Required |
+| --- | --- | --- |
+| Mindcraft Unleashed | 0.5.24+mc26.3 | Yes |
+| Fabric API | 0.169.4+26.3 | Yes |
+| Fabric Language Kotlin | 1.14.4+kotlin.2.5.0 | Yes |
+| Baritone API Fabric | 1.20.0 | Yes |
+| Mindcraft Unleashed Scripting | 0.5.24+graal25.0.4 | Optional |
 
-The optional scripting add-on enables executable Copilot
-skills. For Unleashed 0.5.24, the matching reference file is:
+Download dependencies using the sources listed in [profile.json](profile.json). Compatible alternative versions may be supported within the profile's validation rules.
 
-mindcraft-unleashed-scripting-0.5.24+graal25.0.4.jar
+Use the Baritone API Fabric build rather than the standalone build. The optional scripting add-on must match the installed Unleashed release and is required for custom executable skills and captured-blueprint reading.
 
-Always match the installed Unleashed release.
+Successful launch does not establish that every optional capability has been tested.
 
-The local jars/ directory is excluded from Git.
-After verifying the installation, generate and share
-jars.lock.json instead of publishing the JAR files.
+## Local dependency storage
 
-Compatibility references are not equivalent to a
-confirmed working installation.
+Store downloaded JAR files in `jars/`, or specify an alternative dependency directory using `jar_dir` in `setup.local.json`.
+
+JAR files are excluded from Git. This repository does not distribute third-party mod binaries.
+
+## Dependency locking
+
+After verifying a successful installation, run the following command from the repository root:
+
+py installation/install.py lock
+
+This generates `jars.lock.json`, recording exact dependency filenames, available mod metadata, SHA-256 hashes and declared platform versions.
+
+Commit the reviewed lock file to share a reproducible dependency set. When upgrading dependencies, verify compatibility and generate a new lock rather than manually modifying an existing one.
+
+A dependency lock establishes file identity, not a guarantee of compatibility or agent performance.
+
+## Installation
+
+Follow the [Copilot installation guide](../../installation/README.md) to configure and deploy this profile.

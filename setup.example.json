@@ -9,7 +9,7 @@
     "java_major": "Declare the Java runtime version used by the selected Minecraft installation.",
     "enable_workspace": "Set true only after Unleashed has launched once and created its configuration. Grants scoped access to output/.",
     "path_format": "Use forward slashes in Windows paths to avoid JSON escaping problems.",
-    "installation": "Close Minecraft. Run python tools/install.py check before python tools/install.py install."
+    "installation": "Close Minecraft. Run python installation/install.py check before python installation/install.py install."
   },
 
   "profile": "mc-26.3-fabric",

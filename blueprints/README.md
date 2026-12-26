@@ -1,39 +1,37 @@
 # Blueprints
 
-This is the only shared source of approved designs. A blueprint specifies what to build; a procedure explains how to carry out a category of work; a skill is executable code.
+This folder is the canonical, shareable library of approved structures. Blueprints describe repeatable designs rather than requiring the agent to invent a structure from scratch every time.
 
-- **Markdown designs** describe adjustable geometry, materials, an anchor, facing and verification. The installer publishes these into the Unleashed knowledge pack automatically. Start with [starter house](starter-house.md), [fenced enclosure](fenced-enclosure.md) or [crop plot](crop-plot.md). The 5×5 house is deliberately small; 8×8 and 16×16 are supported parameters, not verified builds.
-- **Captured JSON** describes a fixed-volume design with block IDs and properties relative to an anchor. It can be relocated and rotated by a suitable executor, but is not inherently resizable. Captured JSON is not a native Unleashed knowledge format.
+- Markdown designs describe adjustable layouts, material requirements and placement guidance. The installer includes them in the Minecraft knowledge pack. A design may allow a player to specify dimensions, subject to its constraints.
+- Captured JSON designs describe fixed block layouts and orientations. Changing dimensions of a fixed capture requires a new capture or an explicitly implemented transformation; arbitrary resizing is not assumed.
 
-With the optional scripting JAR installed, the installer generates a read-only registered blueprint tool from approved captured JSON files. It exposes metadata and bounded slices, not the entire file. Without scripting, captured designs remain human-readable only. The installer never copies approved designs into the private output workspace. The native tool integration is still awaiting live verification; neither format has a deterministic survival placement executor yet.
+With the scripting add-on and approved captured JSON files, the installer generates a blueprint catalog and a read-only registered blueprint reader from the skills implementation. The agent can discover the reader using Mindcraft's tool discovery mechanisms and request bounded slices of a design. Reading a blueprint is not the same as reliably placing it in the world. Automated construction has not yet been verified.
 
-## Create and share a captured design
+## Capture a custom structure
 
-In a disposable creative Java world where you have permission, build an original structure. Use a Structure Block in Save mode (`/give @s minecraft:structure_block`), select its bounding box, exclude entities, and save to disk. Find the saved `.nbt` in the world save's generated structure directory. The anchor below is relative to the minimum corner of your selection, not a world coordinate.
+Build and review the structure, preferably in a dedicated creative world.
 
-From the repo root, run:
-```powershell
-python tools/capture_blueprint.py "C:/path/to/house.nbt" --id my-house --anchor 2 1 0 --facing north
-```
+1. Obtain a structure block in a world where commands are permitted: `/give @s minecraft:structure_block`.
+2. Use the structure block's Save mode. Choose a unique name and namespace and define bounds that include the entire intended design. Exclude entities unless required for your manual work; the converter does not reproduce them.
+3. Save the structure. Locate its `.nbt` file under the world save's generated structure directory (typically `generated/<namespace>/structure/`, or `structures/` in some versions). Verify that this is the correct structure before proceeding.
+4. Run the local converter from the repository root, replacing the example source path with your saved file:
 
-The coordinates are examples; use the actual offsets and outward facing. The converter saves a new JSON draft in `output/global/blueprints/drafts/`. It does not run Minecraft, contact a model, or modify the world. It records palette properties, air/void and missing cells; entities and block-entity payloads (contents, sign text, etc.) are excluded. Review geometry, origin, air and terrain policy, material list and any omissions. Move the reviewed JSON into this folder, then run the installer again. A filename matching the JSON ID is required. Being in this folder is the approval decision; there is no second approved folder.
+   ```powershell
+   py blueprints/capture_blueprint.py "C:/path/to/house.nbt" --id my-house --anchor 2 1 0 --facing north
+   ```
 
-Share an original design file manually or commit it by agreement. Private drafts never appear in the shared catalog. A future native capture skill should use the same schema: selected bounds, anchor, facing, precise block states, missing-cell handling and no automatic promotion. Sandbox scripts cannot run Python directly, so native capture/export must be verified before shipping it.
+The anchor is relative to the minimum corner of the captured selection, not an absolute world coordinate. Choose a meaningful reference such as the entrance, and specify the intended facing. The converter records block palette IDs, properties and placement positions, including meaningful distinctions between air, structure void and missing positions. Entities and block-entity payloads are not reproduced. This is a deterministic local conversion, not a model request. The converter does not change the Minecraft world.
 
-[Structure Block reference](https://minecraft.wiki/w/Structure_Block) · [Java structure file format](https://minecraft.wiki/w/Structure_file)
+## Review and approve
 
+The generated draft is written to `output/global/blueprints/drafts/`. Inspect the design, its dimensions, anchor, orientation, materials and terrain assumptions. In particular, check blocks with directional properties, open spaces, and whether a hillside design needs excavation or a flat footprint.
 
+When satisfied, manually move or copy the JSON into this `blueprints/` folder. Its filename stem must match the blueprint ID. Rerun the installer to publish it to the agent's knowledge and scripted reader.
 
-## Sharing an approved blueprint
+This folder is the single source of approved blueprints. There is no separate approved directory under `output/`.
 
-1. Create or capture an original design.
-2. Review its dimensions, materials, anchor, orientation and block-state information.
-3. Move the reviewed file into blueprints/.
-4. Share the individual Markdown or JSON file, or submit it through GitHub.
-5. The recipient places the file into their blueprints/ directory.
-6. The recipient reruns the installer.
+## Share a design
 
-Blueprint sharing is independent of world sharing.
-The recipient does not need the original creative world to use a properly captured design.
+Share the reviewed Markdown or JSON file, not the entire world save or private output workspace. A recipient can add it to their own blueprint folder and reinstall. Include any dependency or terrain requirements. World saves, if desired, should be shared separately.
 
-Do not automatically publish private drafts, world saves or designs belonging to other players without their permission.
+A future native capture capability could use the same JSON schema and allow the agent to capture a selected structure directly in-game. That integration is not required for the manual capture workflow. The Python converter is not presently an agent-callable script; the Mindcraft JavaScript sandbox does not imply permission to execute arbitrary local shell commands.
